@@ -1,26 +1,10 @@
 /* ---------- Polish: idle motion and small effects (all of it off with Reduce motion) ---------- */
 
-/* Menu: the logo floats over a pulsing glow, the title shimmers once, buttons rise in turn. */
+/* Menu: the title settles in and the buttons rise in turn. */
 .menu__logo {
   display: block;
   margin-bottom: 14px;
   border-radius: 22px;
-  box-shadow: 0 0 36px rgb(245 184 61 / 0.28);
-  animation:
-    logo-float 4.5s ease-in-out infinite,
-    logo-glow 3s ease-in-out infinite;
-}
-
-@keyframes logo-float {
-  50% {
-    transform: translateY(-6px) rotate(-2deg);
-  }
-}
-
-@keyframes logo-glow {
-  50% {
-    box-shadow: 0 0 52px rgb(245 184 61 / 0.5);
-  }
 }
 
 .menu__header h1 {
@@ -93,59 +77,6 @@
   }
 }
 
-/* Buttons: a light sweep over the filled ones. */
-.primary:not(.primary--alt):not(:disabled) {
-  position: relative;
-  overflow: hidden;
-}
-
-.primary:not(.primary--alt):not(:disabled)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.35) 50%, transparent 60%);
-  transform: translateX(-120%);
-  animation: sweep 5s ease-in-out 1.5s infinite;
-  pointer-events: none;
-}
-
-@keyframes sweep {
-  30%,
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-/* Match: playable cards breathe, ready units glow, the turn button invites a tap, mana pops. */
-.duel .hand__slot--playable:not(.hand__slot--dragging):not(.hand__slot--picked) .card {
-  animation:
-    card-draw calc(var(--t) * 0.4) ease-out both,
-    playable-breathe 2.6s ease-in-out 0.6s infinite;
-}
-
-@keyframes playable-breathe {
-  50% {
-    box-shadow:
-      0 0 0 3px var(--accent),
-      0 0 20px 5px rgb(245 184 61 / 0.7),
-      -4px 3px 10px rgb(0 0 0 / 0.55);
-  }
-}
-
-.duel .end-turn:enabled {
-  animation: end-turn-glow 2.4s ease-in-out infinite;
-}
-
-@keyframes end-turn-glow {
-  50% {
-    box-shadow: 0 0 18px 2px rgb(245 184 61 / 0.55);
-  }
-}
-
-.duel-bar__mana {
-  transition: transform 0.2s;
-}
-
 /* Result: a win throws sparks, a loss dims the field. */
 .result--win::before {
   content: '';
@@ -182,5 +113,5 @@
 /* Screens: a soft fade when one replaces another. */
 .screen,
 .menu {
-  animation: fade-in 0.25s ease-out both;
+  animation: fade-in 0.25s ease-out backwards;
 }

@@ -1,4 +1,4 @@
-// Screenshots of every screen at every supported viewport, each checked for horizontal overflow.
+// Screenshots of every screen at every supported viewport (three phones and one desktop), each checked for horizontal overflow.
 // Run `pnpm screens` to refresh the committed set in docs/screens; otherwise they go to test-results.
 import { expect, test, type Page } from '@playwright/test';
 import { playCard, playDuel, waitForPlayer } from './duel';
@@ -6,7 +6,7 @@ import type { RunChoice } from '../../src/run/schema';
 import type { Profile } from '../../src/save';
 import fixture from '../fixtures/run-paths.json' with { type: 'json' };
 import { keepHand, loadProfile, newProfile, openMenu, savedJson, startMatch, watchErrors } from './helpers';
-import { VIEWPORTS } from './viewports';
+import { DESKTOP, VIEWPORTS } from './viewports';
 
 const OUT_DIR = process.env.UPDATE_SCREENS === '1' ? 'docs/screens' : 'test-results/screens/committed';
 
@@ -37,9 +37,10 @@ async function abandonRun(page: Page) {
   await expect(page.getByRole('heading', { name: /^Run (abandoned|lost|won)$/ })).toBeVisible();
 }
 
-for (const vp of VIEWPORTS) {
+for (const vp of [...VIEWPORTS, DESKTOP]) {
+  const desktop = vp.width === DESKTOP.width;
   test.describe(`${vp.width}x${vp.height}`, () => {
-    test.use({ viewport: vp, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+    test.use({ viewport: vp, deviceScaleFactor: 1, hasTouch: !desktop, isMobile: !desktop });
 
     /** Asserts the page does not scroll sideways, then saves a screenshot named `name`. */
     async function shot(page: Page, name: string) {
@@ -48,6 +49,16 @@ for (const vp of VIEWPORTS) {
         innerWidth: window.innerWidth,
       }));
       expect(scrollWidth, `${name}: horizontal overflow`).toBeLessThanOrEqual(innerWidth);
+      // Wait for the font and for fade-ins to finish (looping animations never do).
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all(
+          document
+            .getAnimations()
+            .filter((x) => x.effect?.getTiming().iterations !== Infinity)
+            .map((x) => x.finished.catch(() => {})),
+        );
+      });
       await page.screenshot({ path: `${OUT_DIR}/${name}-${vp.width}x${vp.height}.png` });
     }
 
@@ -70,8 +81,11 @@ for (const vp of VIEWPORTS) {
           await page.getByRole('button', { name: 'Copy Steam Raiders' }).click();
           await expect(page.getByRole('main', { name: 'Deck builder' })).toBeVisible();
           await shot(page, 'builder');
-          await page.getByRole('button', { name: /Show deck list/ }).click();
-          await shot(page, 'builder-list');
+          // Desktop keeps the deck list open, so there is no second state.
+          if (!desktop) {
+            await page.getByRole('button', { name: /Show deck list/ }).click();
+            await shot(page, 'builder-list');
+          }
           await page.getByRole('button', { name: 'Back', exact: true }).click();
         }
         await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -157,6 +171,12 @@ for (const vp of VIEWPORTS) {
       await waitForPlayer(page);
       for (let i = 0; i < 2; i++) await playCard(page);
       await shot(page, 'match-planning');
+      await page.getByRole('button', { name: 'Match log', exact: true }).click();
+      const log = page.getByRole('dialog', { name: 'Match log' });
+      await expect(log).toBeVisible();
+      await shot(page, 'match-log');
+      await log.getByRole('button', { name: 'Close match log' }).click();
+      await expect(log).toBeHidden();
 
       // Play on to the result.
       const result = page.getByRole('dialog', { name: 'Match result' });
@@ -168,6 +188,7 @@ for (const vp of VIEWPORTS) {
     });
 
     test.describe('on iOS Safari', () => {
+      test.skip(desktop, 'phones only');
       test.use({ userAgent: IPHONE_UA });
 
       test('home-screen tip', async ({ page }) => {

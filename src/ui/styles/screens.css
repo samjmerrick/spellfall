@@ -19,12 +19,19 @@
   align-items: center;
   gap: 8px;
   min-height: 56px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--brass);
   background: var(--bg);
 }
 
 .screen__header h1 {
   margin: 0;
-  font-size: 20px;
+  font-family: var(--display);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 .screen__body {
@@ -57,10 +64,12 @@
 
 .label {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--cream);
 }
 
 .hint,
@@ -101,7 +110,11 @@
   border-radius: 12px;
   background: #b0303a;
   color: #fff;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -122,13 +135,12 @@
 
 .menu__header h1 {
   margin: 0;
-  font-size: 48px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #fff 30%, var(--accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--display);
+  font-size: 58px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cream);
 }
 
 .menu__header p {
@@ -145,9 +157,9 @@
 .menu__factions span {
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 3px;
+  rotate: 45deg;
   background: var(--faction);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--faction) 70%, transparent);
 }
 
 .menu__nav {
@@ -184,7 +196,8 @@
 }
 
 .list__row--on {
-  border-color: var(--accent);
+  border-color: var(--cream);
+  background: #2a2747;
 }
 
 .list__row--split {
@@ -253,8 +266,8 @@
 }
 
 .segmented .segmented--on {
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  background: #2a2747;
+  box-shadow: inset 0 0 0 2px var(--cream);
 }
 
 input,

@@ -16,7 +16,9 @@ import {
   type Drag,
   type Input,
 } from './input';
-import { OpponentTop, HeroBar, BoardSide } from './Board';
+import { OpponentTop, HeroBar, BoardRow } from './Board';
+import { LogDrawer } from './LogDrawer';
+import { Crystals, Scenery } from './Scenery';
 import { StackStrip, Connectors, PlayReveal } from './Stack';
 import { HandRow, HoldReader, DragGhost } from './Hand';
 import { DiscoverOverlay, MulliganOverlay, ResultOverlay, ErrorToast } from './Overlays';
@@ -31,6 +33,7 @@ export function DuelScreen() {
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The card being held to read, and the hold in progress. */
   const [reading, setReading] = useState<string | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
   const holdRef = useRef<{ timer: number; x0: number; y0: number } | null>(null);
   /** Set when a hold opened the reader, so the click that follows the release is ignored. */
   const heldRef = useRef(false);
@@ -154,6 +157,27 @@ export function DuelScreen() {
     };
   });
 
+  // Keyboard: Space presses the main button, Escape closes the log or a card, or drops the pick.
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        if (logOpen) setLogOpen(false);
+        else if (useDuel.getState().detail) useDuel.getState().showDetail(null);
+        else setPick(null);
+        return;
+      }
+      if (e.key !== ' ' || logOpen || useDuel.getState().detail) return;
+      // A control reached with the keyboard keeps its own Space; one that was only clicked does not.
+      if (document.activeElement?.matches(':focus-visible')) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      const button = document.querySelector<HTMLButtonElement>('.end-turn:enabled');
+      button?.click();
+    }
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [logOpen, setPick]);
+
   /** Starts a hold on a card, unit or stack item: after HOLD_MS without moving, it opens enlarged for reading. */
   function startHold(e: React.PointerEvent, cardId: string) {
     heldRef.current = false;
@@ -247,7 +271,8 @@ export function DuelScreen() {
         if (!(e.target as HTMLElement).closest('[data-drop],[data-source],button')) setPick(null);
       }}
     >
-      <OpponentTop />
+      <Crystals />
+      <OpponentTop input={input} logOpen={logOpen} onLog={() => setLogOpen(!logOpen)} />
       <div
         className={`duel__field${valid.has('cast') || (draggingSpell && aboveHand(drag.y)) ? ' drop--valid' : ''}`}
         data-drop="cast"
@@ -256,14 +281,19 @@ export function DuelScreen() {
           if (!tapTarget('cast', e.clientX)) setPick(null);
         }}
       >
-        <BoardSide side={AI} input={input} />
+        <Scenery />
+        <BoardRow side={AI} input={input} />
         <StackStrip prompt={prompt} input={input} />
-        <BoardSide side={HUMAN} input={input} />
+        <BoardRow side={HUMAN} input={input} />
       </div>
-      <HeroBar />
+      <HeroBar input={input} />
       <HandRow input={input} dragging={drag?.moved ? drag.src : null} />
       <Connectors />
       <PlayReveal />
+      <p className="duel__keys" aria-hidden="true">
+        <kbd>Space</kbd> End turn <kbd>Esc</kbd> Cancel
+      </p>
+      {logOpen && <LogDrawer onClose={() => setLogOpen(false)} />}
       {drag?.moved && <DragGhost drag={drag} game={game} />}
       {reading && <HoldReader cardId={reading} />}
       <MulliganOverlay />

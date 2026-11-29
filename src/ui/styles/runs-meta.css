@@ -205,14 +205,26 @@
   display: grid;
   gap: 10px;
   padding: 16px;
+  border: 1px solid var(--brass);
   border-radius: 16px;
   background: var(--surface);
 }
 
 .encounter h2,
+.run-panel h2,
+.sheet__header h2,
+.overlay h2,
+.summary__title {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.encounter h2,
 .run-panel h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .encounter .label {

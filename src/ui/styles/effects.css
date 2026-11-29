@@ -1,53 +1,37 @@
-/* ---------- Hero slots: at the right of each board row ---------- */
-
-.duel-side {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 62px;
-  gap: 4px;
-  align-items: center;
-  min-height: 0;
-}
-
-.duel-side > .duel-row {
-  height: 100%;
-}
+/* ---------- Heroes ---------- */
 
 .hero-slot {
   position: relative;
-  justify-self: center;
-  width: 60px;
+  flex: none;
+  width: 64px;
   height: 76px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text);
   cursor: pointer;
-  border-radius: 14px;
+  border-radius: 50%;
   display: grid;
   justify-items: center;
-  align-content: center;
+  align-content: start;
   touch-action: none;
 }
 
 .hero-slot__art {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  aspect-ratio: 1;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 3px solid var(--ring);
-  background: radial-gradient(
-    circle at 50% 35%,
-    color-mix(in srgb, var(--ring) 30%, var(--surface-2)),
-    var(--surface)
-  );
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  border: 4px solid var(--ring);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ring) 35%, #191a35), #11122a);
+  outline: 3px solid var(--line);
   overflow: hidden;
 }
 
 .hero-slot__art img {
-  width: 72%;
-  height: 72%;
+  width: 68%;
+  height: 68%;
   pointer-events: none;
 }
 
@@ -65,26 +49,25 @@
 }
 
 .hero-slot__hp {
-  margin-top: -10px;
-  min-width: 30px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
+  margin-top: -12px;
+  min-width: 36px;
+  height: 23px;
+  padding: 0 8px;
+  border: 2px solid var(--cream);
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--hp);
+  background: #d8434f;
   color: #fff;
   font-weight: 800;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
   z-index: 1;
 }
 
 .hero-slot.drop--valid .hero-slot__art {
-  box-shadow:
-    0 0 0 3px var(--accent),
-    0 0 16px 2px rgb(245 184 61 / 0.7);
+  outline-color: var(--accent);
+  box-shadow: 0 0 14px 4px rgb(245 184 61 / 0.6);
 }
 
 .hero-slot.drop--valid {
@@ -229,7 +212,6 @@
 
 .play-reveal .card {
   scale: 1.5;
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.7);
   animation: reveal-in calc(var(--t) * 0.9) ease-out both;
 }
 
