@@ -24,6 +24,7 @@ import { haptic, sfx } from '../feedback';
 import { currentScale } from '../motion';
 import { randomSeed, urlSeed } from '../settings';
 import { runDuelAi } from './aiClient';
+import { logLines, type LogLine } from './log';
 import { useRun } from '../runStore';
 
 export const HUMAN: PlayerId = 0;
@@ -68,6 +69,8 @@ interface DuelStore {
   pick: Pick | null;
   fx: Fx[];
   banner: Banner | null;
+  /** What has happened since this match was started or resumed (not saved). */
+  log: LogLine[];
   /** Units currently attacking (for a lunge) and a unit that just died (fade). */
   attacking: number | null;
   /** The stack item resolving now, units dying now, and the opponent's card being shown as it is played. */
@@ -92,6 +95,7 @@ interface DuelStore {
   leave(): void;
 }
 
+const LOG_LIMIT = 200;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let fxId = 1;
 
@@ -178,10 +182,11 @@ export const useDuel = create<DuelStore>((set, get) => {
     const game = get().game!;
     const { state, events } = applyAction(game, action);
     const scale = currentScale();
+    const visible = eventsFor(events, HUMAN);
     // The player's own plays show their result at once, so a dropped card lands on the board without lag.
     const own = action.player === HUMAN && (action.type === 'playUnit' || action.type === 'castSpell');
     if (own) set({ game: state });
-    for (const e of eventsFor(events, HUMAN)) {
+    for (const e of visible) {
       if (e.type === 'AttackDeclared') set({ attacking: e.attacker });
       if (e.type === 'StackResolving') set({ attacking: null, resolving: e.id });
       if (e.type === 'UnitDied') set((st) => ({ dying: [...st.dying, e.uid] }));
@@ -192,7 +197,14 @@ export const useDuel = create<DuelStore>((set, get) => {
       const ms = own && (e.type === 'UnitPlayed' || e.type === 'SpellCast') ? 0 : eventMs(e) * scale;
       if (ms > 0) await sleep(ms);
     }
-    set({ game: state, attacking: null, resolving: null, dying: [], reveal: null });
+    set((st) => ({
+      game: state,
+      attacking: null,
+      resolving: null,
+      dying: [],
+      reveal: null,
+      log: [...st.log, ...logLines(game, visible)].slice(-LOG_LIMIT),
+    }));
     // Opponent messages describe an action that has now happened; the strip falls back to the live state.
     if (action.player !== HUMAN) set({ banner: null });
     if (state.result) finish(state);
@@ -299,6 +311,7 @@ export const useDuel = create<DuelStore>((set, get) => {
     pick: null,
     fx: [],
     banner: null,
+    log: [],
     attacking: null,
     resolving: null,
     dying: [],
@@ -329,6 +342,7 @@ export const useDuel = create<DuelStore>((set, get) => {
         pick: null,
         fx: [],
         banner: null,
+        log: [],
         attacking: null,
         resolving: null,
         dying: [],
@@ -357,6 +371,7 @@ export const useDuel = create<DuelStore>((set, get) => {
         pick: null,
         fx: [],
         banner: null,
+        log: [],
         attacking: null,
         resolving: null,
         dying: [],

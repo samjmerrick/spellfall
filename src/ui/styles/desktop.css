@@ -1,0 +1,603 @@
+/* ---------- Desktop (keep the query in step with DESKTOP_QUERY in useDesktop.ts) ---------- */
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  /* ----- Match: heroes at the left, the main button at the right on the line, the hand below ----- */
+
+  .duel {
+    max-width: none;
+    grid-template-columns: minmax(170px, 1fr) minmax(0, 920px) minmax(170px, 1fr);
+    grid-template-rows: 104px minmax(0, 1fr) 92px minmax(0, 1fr) 216px;
+    padding: 0;
+  }
+
+  .opp-top,
+  .duel-bar--player {
+    display: contents;
+  }
+
+  .duel__field {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    grid-template-rows: minmax(0, 1fr) 92px minmax(0, 1fr);
+    margin: 0;
+    padding: 0 16px;
+    border-radius: 40px;
+  }
+
+  .opp-top .icon-button {
+    top: 24px;
+  }
+
+  .duel__leave {
+    left: 24px;
+  }
+
+  .duel__log {
+    left: auto;
+    right: 24px;
+  }
+
+  .opp-hand {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .opp-hand__card {
+    transform: translateX(calc(var(--offset) * min(28px, 200px / var(--gaps))))
+      translateY(calc(var(--abs-offset) * -3px)) rotate(calc(var(--offset) * -4deg));
+  }
+
+  .opp-top .hero-slot,
+  .duel-bar--player .hero-slot {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    place-self: center;
+    width: 148px;
+    height: 160px;
+  }
+
+  .opp-top .hero-slot {
+    grid-row: 2;
+  }
+
+  .duel-bar--player .hero-slot {
+    grid-row: 4;
+  }
+
+  .hero-slot .hero-slot__art {
+    width: 148px;
+  }
+
+  .hero-slot__hp {
+    min-width: 52px;
+    height: 27px;
+    margin-top: -16px;
+    font-size: 18px;
+  }
+
+  .opp-top__stats,
+  .duel-bar__stats {
+    position: static;
+    grid-column: 3;
+    justify-self: center;
+    flex-direction: column;
+    align-items: center;
+    padding: 38px 0;
+  }
+
+  /* Gems sit nearest the button, the counts outside them. */
+  .opp-top__stats {
+    grid-row: 2;
+    align-self: end;
+    flex-direction: column-reverse;
+  }
+
+  .duel-bar__stats {
+    grid-row: 4;
+    align-self: start;
+  }
+
+  .duel .end-turn {
+    grid-column: 3;
+    grid-row: 3;
+    place-self: center;
+    width: 132px;
+    height: 132px;
+    margin: 0;
+    font-size: 31px;
+  }
+
+  .duel .end-turn--resolve {
+    font-size: 26px;
+  }
+
+  .duel .end-turn--waiting {
+    font-size: 21px;
+  }
+
+  .duel-row {
+    gap: 18px;
+  }
+
+  .unit {
+    flex-basis: 128px;
+    height: min(100% - 24px, 166px);
+  }
+
+  .unit__art {
+    padding: 8% 12% 40%;
+  }
+
+  .unit__name {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 27px;
+    display: block;
+    overflow: hidden;
+    padding: 1px 0;
+    border-radius: 4px;
+    background: rgb(13 14 30 / 0.85);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .unit__power,
+  .unit__health {
+    width: 31px;
+    height: 31px;
+    font-size: 16px;
+  }
+
+  .unit__kw {
+    bottom: 0;
+    translate: -50% 50%;
+  }
+
+  .stack-item {
+    width: 68px;
+    height: 68px;
+  }
+
+  .stack-item--top {
+    width: 80px;
+    height: 80px;
+  }
+
+  .stack-strip__turn,
+  .stack-strip__prompt {
+    font-size: 13px;
+  }
+
+  .stack-strip__body:has(li:nth-child(3)) {
+    display: grid;
+  }
+
+  .duel .hand {
+    grid-column: 2;
+    grid-row: 5;
+    --card-w: 124px;
+    --card-h: 170px;
+  }
+
+  .duel .hand__slot {
+    top: 26px;
+    --spacing: min(112px, 560px / var(--gaps));
+  }
+
+  .duel .hand .card__name {
+    font-size: 13px;
+  }
+
+  .duel .hand .card .card__text {
+    font-size: 12px;
+  }
+
+  .duel__keys {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: block;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .duel__keys kbd {
+    margin-left: 6px;
+    padding: 0 5px;
+    border: 1px solid #6d6390;
+    border-radius: 4px;
+    color: var(--text);
+  }
+
+  .log-scrim {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .log {
+    width: 360px;
+    height: auto;
+    margin: 0;
+    border-width: 0 0 0 2px;
+    border-radius: 0;
+  }
+
+  .duel .mulligan {
+    --card-w: 150px;
+    --card-h: 206px;
+    grid-template-columns: repeat(4, auto);
+    gap: 28px;
+  }
+
+  .duel .mulligan--three {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .toast {
+    left: 50%;
+    right: auto;
+    bottom: 240px;
+    translate: -50% 0;
+  }
+
+  /* ----- Screens ----- */
+
+  .screen {
+    max-width: 1040px;
+  }
+
+  .screen__header {
+    margin: 0 calc(50% - 50vw);
+    padding: 0 calc(50vw - 50%);
+  }
+
+  .screen__body {
+    padding-top: 20px;
+  }
+
+  .screen__footer {
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen__footer .wide,
+  .screen__body > .wide,
+  .run-panel > .wide,
+  .encounter > .wide {
+    max-width: 360px;
+    justify-self: center;
+    align-self: center;
+  }
+
+  .list,
+  .toggles,
+  .stats__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .segmented:not(.segmented--wrap) {
+    width: 100%;
+    max-width: 520px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .import,
+  .ascent {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    align-content: center;
+    column-gap: 100px;
+    max-width: 980px;
+  }
+
+  .menu__header h1 {
+    font-size: 92px;
+  }
+
+  .menu__header p {
+    font-size: 19px;
+  }
+
+  .menu__logo {
+    width: 168px;
+    height: 168px;
+  }
+
+  .menu__nav {
+    align-self: center;
+    width: 100%;
+  }
+
+  .ios-tip {
+    max-width: 520px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 26px 20px;
+    --card-w: 150px;
+    --card-h: 206px;
+  }
+
+  .card-grid .card__name {
+    font-size: 14px;
+  }
+
+  .card-grid .card .card__text {
+    font-size: 12.5px;
+  }
+
+  /* Collection: filters down the left, cards across the rest of the window. */
+  .screen:has(.builder),
+  .screen:has(> .screen__body > .filters) {
+    max-width: none;
+    padding: 0 24px;
+  }
+
+  .screen__body:has(> .filters) {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 28px;
+    align-content: start;
+    align-items: start;
+  }
+
+  .screen__body > .filters {
+    position: sticky;
+    top: 76px;
+  }
+
+  .filters .chips--cost {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .filters__selects {
+    grid-template-columns: 1fr;
+  }
+
+  /* Deck builder: filters, cards, and the deck list always open at the right. */
+  .screen:has(.builder) .builder {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 28px;
+    align-items: start;
+    padding: 0 344px 24px 0;
+  }
+
+  .builder__name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .builder .filters {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .builder .card-grid {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-top: 10px;
+  }
+
+  .deck-strip {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 340px;
+    transform: none;
+    padding: 16px;
+    border-top: 0;
+    border-left: 1px solid var(--brass);
+    box-shadow: none;
+  }
+
+  .deck-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    align-content: start;
+  }
+
+  .deck-list__name {
+    min-height: 34px;
+  }
+
+  .deck-list__cover {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Runs: panels in the middle of the window, card choices side by side. */
+  .run .screen__body {
+    justify-content: center;
+    padding-bottom: 90px;
+  }
+
+  .encounter,
+  .run-panel {
+    padding: 28px;
+  }
+
+  .encounter,
+  .run-panel[aria-label='Rest'],
+  .run-panel[aria-label='Treasure'],
+  .run-panel[aria-label='Act cleared'],
+  .run-panel.event {
+    width: 620px;
+    align-self: center;
+  }
+
+  .run-panel > .card-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .run-panel .card-grid .grid-card {
+    width: 160px;
+  }
+
+  .run-panel .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .run-map {
+    max-width: 620px;
+    align-self: center;
+  }
+
+  .screen[aria-label='Run summary'] .screen__body {
+    justify-content: center;
+  }
+
+  .screen[aria-label='Run summary'] .summary {
+    width: 520px;
+    align-self: center;
+  }
+
+  .summary__title {
+    text-align: center;
+  }
+
+  .overlay--sheet {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet {
+    width: min(92%, 900px);
+    border-radius: 20px;
+  }
+}
+
+/* Enlarge a hand card under the mouse. */
+@media (min-width: 1024px) and (min-height: 640px) and (hover: hover) {
+  .duel:not(.duel--dragging) .hand__slot:not(.hand__slot--dragging):hover {
+    /* Above its neighbours, but under connectors, overlays and the log. */
+    z-index: 15 !important;
+    transform: translateX(calc(var(--offset) * var(--spacing))) translateY(-14px) scale(1.4);
+    transform-origin: 50% 100%;
+  }
+
+  /* Keeps the pointer on the card after it lifts. */
+  .duel .hand__slot:hover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 24px;
+  }
+}
+
+/* Crystals only where the corners have room for them. */
+@media (min-width: 1200px) and (min-height: 800px) {
+  .duel .crystal {
+    position: absolute;
+    display: block;
+    width: 110px;
+    height: 100px;
+    pointer-events: none;
+  }
+
+  .crystal--0 {
+    top: 60px;
+    left: 3%;
+  }
+
+  .crystal--1 {
+    top: 60px;
+    right: 3%;
+  }
+
+  .crystal--2 {
+    bottom: 60px;
+    right: 3%;
+  }
+
+  .crystal--3 {
+    bottom: 40px;
+    left: 3%;
+  }
+}
+
+/* Short or narrow desktop windows: a smaller hand and heroes, so the units keep their size. */
+@media (min-width: 1024px) and (min-height: 640px) and (max-height: 759px) {
+  .duel {
+    grid-template-rows: 68px minmax(0, 1fr) 80px minmax(0, 1fr) 172px;
+  }
+
+  .duel__field {
+    grid-template-rows: minmax(0, 1fr) 80px minmax(0, 1fr);
+  }
+
+  .duel .hand {
+    --card-w: 106px;
+    --card-h: 144px;
+  }
+
+  .duel .hand__slot {
+    top: 18px;
+  }
+
+  .duel .hand .card__name {
+    font-size: 11px;
+  }
+
+  .duel .hand .card .card__text {
+    font-size: 10px;
+  }
+
+  .unit {
+    height: min(100% - 18px, 166px);
+  }
+
+  .unit__name {
+    bottom: 22px;
+    font-size: 11px;
+  }
+
+  .unit__art {
+    padding: 4% 10% 34%;
+  }
+
+  .unit__power,
+  .unit__health {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) and (min-height: 640px),
+  (min-width: 1024px) and (min-height: 640px) and (max-height: 759px) {
+  .opp-top .hero-slot,
+  .duel-bar--player .hero-slot {
+    width: 116px;
+    height: 128px;
+  }
+
+  .hero-slot .hero-slot__art {
+    width: 116px;
+  }
+}

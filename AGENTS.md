@@ -1,6 +1,6 @@
 # Spellfall
 
-Portrait-mode, single-player card battler (PWA): open board with chosen targets, spell speeds, priority and a stack. Forked from Lanefall (3-lane game; old spec `docs/v1/spec.md`). **The spec is `docs/spec.md` — it is the source of truth.**
+Single-player card battler (PWA) for phones (portrait) and desktop: open board with chosen targets, spell speeds, priority and a stack. Forked from Lanefall (3-lane game; old spec `docs/v1/spec.md`). **The spec is `docs/spec.md` — it is the source of truth.**
 
 ## Commands
 
@@ -10,8 +10,8 @@ Portrait-mode, single-player card battler (PWA): open board with chosen targets,
 - `pnpm test` — Vitest unit and simulation tests (includes a light bot smoke test, about a minute; `SIM_SCALE=10 pnpm test:sim` for the full soak)
 - `pnpm test:sim` — only the simulation tests (CI runs `coverage` + `test:sim` instead of `test`)
 - `pnpm coverage` — unit tests with the coverage gate (≥90%) on `src/rules`, `src/run` and `src/save`
-- `pnpm e2e` — Playwright (builds, serves on :4173, tests at 360×740, 390×844, 430×932)
-- `pnpm screens` — regenerate the committed screenshots in `docs/screens/` (every screen at all 3 viewports; also checks overflow)
+- `pnpm e2e` — Playwright (builds, serves on :4173, tests at 360×740, 390×844, 430×932, plus desktop at 1440×900 and 1024×640)
+- `pnpm screens` — regenerate the committed screenshots in `docs/screens/` (every screen at the 3 phone viewports and 1440×900; also checks overflow)
 - `pnpm sim [n] [easy|normal|hard] [easy|normal|hard] [factionA] [factionB]` — bot-vs-bot matches (win rate, first-player win rate, turns)
 - `pnpm sim:run [n] [easy|normal|hard] [ascension]` — bot roguelike runs per hero, all cards, heroes and relics (win rate, nodes cleared)
 - `pnpm content:text` — rewrite every card's `text` in `cards.json` from its data (`src/rules/text.ts`)
@@ -45,6 +45,8 @@ Portrait-mode, single-player card battler (PWA): open board with chosen targets,
 - The match UI is `src/ui/duel/` (store, screen, AI worker). It plays Quick Play, run matches (`startRun`, autosaved whenever
   the player gets priority). It shows the state before an action while that action's events play, then snaps to the result. URL params
   `?seed=N&speed=0.05` make matches deterministic and fast for Playwright.
+- Desktop layouts are `src/ui/styles/desktop.css`; its media query matches `DESKTOP_QUERY` in `src/ui/useDesktop.ts`. The match
+  log's wording is `src/ui/duel/log.ts`.
 - UI screens: `src/ui/app.ts` (navigation + profile + autosave). Bump `CURRENT_SCHEMA` and add a migration + fixture whenever
   the profile shape changes.
 - Runs (`src/run/`) are config (seed, hero, card pool) + a list of choices; `replayRun` rebuilds the state, and `applyChoice` is

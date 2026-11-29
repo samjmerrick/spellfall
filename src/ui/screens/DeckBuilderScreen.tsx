@@ -13,6 +13,7 @@ import {
 import { MAX_DECK_NAME } from '../../save';
 import { useApp } from '../app';
 import { CardArt } from '../CardView';
+import { useDesktop } from '../useDesktop';
 import { GLYPHS } from '../factions';
 import { CardBrowser } from './CardBrowser';
 import { ScreenFrame } from './common';
@@ -40,6 +41,8 @@ export function DeckBuilderScreen() {
   const setDraft = useApp((s) => s.setDraft);
   const saveDraft = useApp((s) => s.saveDraft);
   const [open, setOpen] = useState(false);
+  // Desktop has room to keep the deck list open beside the cards.
+  const desktop = useDesktop();
   const [message, setMessage] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
   if (!draft) return null;
@@ -89,13 +92,13 @@ export function DeckBuilderScreen() {
         />
         <CardBrowser counts={counts} limitFor={copyLimit} onTap={add} />
       </div>
-      <section className={`deck-strip${open ? ' deck-strip--open' : ''}`} aria-label="Deck">
+      <section className={`deck-strip${open || desktop ? ' deck-strip--open' : ''}`} aria-label="Deck">
         {message && (
           <p className="deck-strip__message" role="status">
             {message}
           </p>
         )}
-        {open && (
+        {(open || desktop) && (
           <div className="deck-list" aria-label="Deck list">
             {[...counts].map(([id, n]) => {
               const card = getCard(id);
@@ -147,8 +150,8 @@ export function DeckBuilderScreen() {
           <button
             type="button"
             className="deck-strip__summary"
-            aria-expanded={open}
-            aria-label={`${draft.cards.length} of ${DECK_SIZE} cards. ${open ? 'Hide' : 'Show'} deck list`}
+            aria-expanded={open || desktop}
+            aria-label={`${draft.cards.length} of ${DECK_SIZE} cards${desktop ? '' : `. ${open ? 'Hide' : 'Show'} deck list`}`}
             onClick={() => setOpen(!open)}
           >
             <span

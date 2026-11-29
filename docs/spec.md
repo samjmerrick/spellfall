@@ -4,7 +4,7 @@
 
 ## Overview
 
-Spellfall is a single-player, portrait-mode card battler for phones: an open board where you choose every attack's target (Hearthstone), spell speeds, priority and a stack that let the opponent answer on either turn (Legends of Runeterra), and five colour factions with a 30 HP life total.
+Spellfall is a single-player card battler for phones (portrait) and desktop browsers: an open board where you choose every attack's target (Hearthstone), spell speeds, priority and a stack that let the opponent answer on either turn (Legends of Runeterra), and five colour factions with a 30 HP life total.
 
 Spellfall is a fork of Lanefall, a 3-lane simultaneous-reveal game. The Lanefall spec is kept in `docs/v1/spec.md` for reference; this document replaces it (see Transition from Lanefall).
 
@@ -184,21 +184,30 @@ There are no account levels, XP, unlocks or tutorial: every collectible card, ev
 
 As in Lanefall (`docs/v1/spec.md`, Deck building): 30-card decks from up to 2 factions, at most 2 copies (1 of a Legendary); up to 20 saved decks; one pre-built deck per faction pair; collection grid with filters (cost 1–7 and 8+; the type filter splits spells by speed: Burst, Fast, Slow); deck strip with count, factions and curve; share codes (Spellfall codes start `SD1-`).
 
-## Portrait UI and art
+## Layout and art
 
-The layout is designed for a 390 × 844 viewport and must work from 360 × 740 up to 430 × 932 with no horizontal scrolling. Portrait only; in landscape, show a "Rotate your phone" screen.
+The phone layout is designed for a 390 × 844 viewport and must work from 360 × 740 up to 430 × 932 with no horizontal scrolling. Phones are portrait only; in landscape, show a "Rotate your phone" screen. Windows at least 1024 × 640 get the desktop layout (designed at 1440 × 900).
 
-**Match screen, top to bottom**
+**Match screen on a phone, top to bottom**
 
-| Zone             | Height (at 844) | Contents                                                                          |
-| ---------------- | --------------- | --------------------------------------------------------------------------------- |
-| Opponent top     | 64 px           | Leave button; the opponent's hand as card backs hanging from the top edge (faces only for cards you may see); opponent mana and deck count |
-| Opponent board   | 150 px          | Up to 6 unit cards in a row; at the right, the **opponent hero slot** (portrait art and HP), the target for attacks and spells on the hero |
-| Stack strip      | 72 px           | Stack items as round tokens showing their card art (an attack shows the attacker with a sword badge), newest on the right, each with a connector line to its targets; when empty, the current turn and priority ("Your turn", "Opponent's turn", "Your response"), always derived from the live state |
-| Your board       | 150 px          | Up to 6 unit cards in a row; at the right, **your hero slot** (portrait art and HP)  |
-| Your bar         | 60 px           | Your mana and deck count, the main button on the right                            |
-| Hand             | 170 px          | Fanned hand of up to 7 cards; the dragged card lifts above your thumb            |
-| Safe-area margin | rest            | Space for the phone's home indicator                                              |
+| Zone             | Contents                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| Opponent top     | Leave and match log buttons at the left; the opponent's hand as card backs hanging from the top edge (faces only for cards you may see); their mana and deck count; the **opponent hero** at the right, the target for attacks and spells on that hero |
+| Opponent board   | Up to 6 unit cards in a row                                                                       |
+| Stack line       | A gold line across the screen. Stack items sit on it as round tokens showing their card art (an attack shows the attacker with a sword badge), newest on the right and larger, each with a connector line to its targets. Beside them, whose move it is ("Your turn", "Opponent's turn", "Your response"), always derived from the live state; it drops under the tokens once there are three |
+| Your board       | Up to 6 unit cards in a row                                                                       |
+| Your bar         | **Your hero** at the left, your mana and deck count, and the round main button at the right        |
+| Hand             | Fanned hand; the dragged card lifts above your thumb                                              |
+
+The two boards share a courtyard (paved rings around the mark of a fallen star), warmer on the opponent's side and cooler on yours. Mana shows as a row of gems with the numbers.
+
+**Units in a row** have a maximum width and shrink evenly when the row needs it, never overlapping. On narrow units the keyword icons move above Power and Health.
+
+**Desktop match screen:** the heroes stand left of the courtyard, level with their rows; the main button sits on the stack line at the right, with each side's mana and deck above and below it; the leave and log buttons are in the top corners; units show their names; hovering a hand card enlarges it; crystals mark the corners when there is room. Keyboard: Space presses the main button, Escape closes the log or a card, or drops the pick.
+
+**Match log:** hidden behind its button; it opens over the board (a sheet on phones, a side panel on desktop) and lists what happened, turn by turn, using only what you are allowed to know. It covers the match since it was started or resumed; it is not saved.
+
+**Desktop screens:** the menu is two columns; lists use two columns; the collection and deck builder put filters at the left and fill the window with cards, and the builder keeps the deck list open at the right; run panels are centred with card choices side by side.
 
 **Touch rules**
 
@@ -213,9 +222,9 @@ The layout is designed for a 390 × 844 viewport and must work from 360 × 740 u
 - **Auto-pass** (setting, on by default): when you get priority but have no legal play, you pass automatically. When you can respond, the newest stack item pulses and the button reads _Resolve_. There are no timers.
 - All tap targets are at least 44 × 44 px.
 
-**Card text.** A card in hand, in the collection and in the deck builder is one frame (`DuelCard`) with its effect text under the name (the type shrinks to fit; keyword-only cards show their keywords as text). On the board a unit shows no text, only keyword and trigger icons for what still matters. Hold a card for the enlarged version with the glossary. Cards in the hand fan overlap, so their text starts at the left edge.
+**Card text.** A card in hand, in the collection and in the deck builder is one frame (`DuelCard`) with its effect text under the name (the type shrinks to fit; keyword-only cards show their keywords as text). On the board a unit shows no text beyond its name on desktop, only keyword and trigger icons for what still matters. Hold a card for the enlarged version with the glossary. Cards in the hand fan overlap, so their text starts at the left edge.
 
-**Vector art style** — as in Lanefall (`docs/v1/spec.md`): CSS/SVG card frames tinted by faction, line-icon art per card id (`src/content/art/<id>.svg`, style in `docs/art.md`), a glyph per faction, dark theme by default. Units have a rectangular art frame; spells have a round art window at the top (the token they become on the stack) and a speed pill at the bottom. Legendaries have a gold frame with an inner ring in the faction colour and a gold crest, in hand and on the board. Units on the board show no name (hold to read it). Their keyword icons sit in a pill on the bottom edge, half out of the frame, between Power and Health, and only for what still matters in play: not Quick or On Play (already used), not Guard (it has its own frame and badge). Hero portraits: in a run, your hero and the enemy's art; in Quick Play, a hero of each deck's first faction.
+**Vector art style** — CSS/SVG on a dark night theme, line-icon art per card id (`src/content/art/<id>.svg`, style in `docs/art.md`). Cards have a muted gold edge; the art sits on a glow in the faction's colour, with no frame or line under it; the cost is a round blue gem and Power and Health are round badges; spells have a speed pill at the bottom. Legendaries have a heavier, brighter gold edge with an inner ring in the faction colour and a gold crest, in hand and on the board. Units on the board are arched tiles. Their keyword icons sit in a pill on the bottom edge between Power and Health, and only for what still matters in play: not Quick or On Play (already used), not Guard (it has its own frame and badge). Hero portraits: in a run, your hero and the enemy's art; in Quick Play, a hero of each deck's first faction. Headings and buttons use Barlow Condensed (bundled, so it works offline); body text uses the system font. Surfaces are flat: no drop shadows, and glows only to mark what can act or be targeted.
 
 **Motion and feedback**
 
@@ -229,7 +238,7 @@ The layout is designed for a 390 × 844 viewport and must work from 360 × 740 u
 
 ## Tech stack and architecture
 
-Unchanged from Lanefall: strict TypeScript, Vite and pnpm, React with Zustand and Motion, vite-plugin-pwa, idb-keyval over IndexedDB, Zod for content, Vitest and Playwright, ESLint and Prettier, GitHub Actions CI. The game is hosted at https://apps.samjmerrick.com/spellfall/, built and deployed from `main` after each merge, with optional PocketBase cloud saves. Changes are reviewed as screenshots.
+Unchanged from Lanefall: strict TypeScript, Vite and pnpm, React with Zustand and Motion, vite-plugin-pwa, idb-keyval over IndexedDB, Zod for content, Vitest and Playwright, ESLint and Prettier, GitHub Actions CI. Playwright also runs the desktop layout at 1440 × 900 and 1024 × 640. The game is hosted at https://apps.samjmerrick.com/spellfall/, built and deployed from `main` after each merge, with optional PocketBase cloud saves. Changes are reviewed as screenshots.
 
 **Folders**
 
@@ -361,7 +370,7 @@ The unlock track, 10 heroes and Ascension 1–10 on the new content. Card, hero 
 
 Animation tuning, a tutorial match that teaches attacking, responding and the stack, and the committed screenshot set. `src/engine`, Lanefall's AI, match screen and lane content are deleted.
 
-- Committed screenshots of every screen at all 3 viewports, with no overflow.
+- Committed screenshots of every screen at all 3 phone viewports and 1440 × 900, with no overflow.
 - A Playwright script completes the tutorial.
 
 ### V8: Balance and 1.0
@@ -376,7 +385,7 @@ Run the simulator at scale and tune cards, hero HP and AI weights; tag version 1
 - **One milestone per branch and pull request.** Do not start the next milestone until the current one's checks all pass in CI.
 - **Ambiguity:** when the spec doesn't decide something, choose the simplest option, record it in `docs/decisions.md` (date, question, decision), and carry on.
 - **Rule changes:** any change to game rules updates `docs/spec.md` in the same pull request.
-- **Look at the UI:** after any UI change, take Playwright screenshots at the 3 viewports and look at them before committing.
+- **Look at the UI:** after any UI change, take Playwright screenshots at the 3 phone viewports and on desktop and look at them before committing.
 - **Engine purity:** game logic never goes in React components. If the UI needs to know something, the engine provides it.
 - **Dependencies:** add a new package only with a one-line reason in the pull request description.
 

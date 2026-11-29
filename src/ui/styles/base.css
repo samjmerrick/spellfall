@@ -1,9 +1,11 @@
 :root {
   color-scheme: dark;
-  --bg: #0f1117;
-  --surface: #181b24;
-  --surface-2: #222634;
-  --line: #2f3445;
+  --bg: #101127;
+  --surface: #171830;
+  --surface-2: #222340;
+  --line: #3a3456;
+  --brass: #8d7a4d;
+  --cream: #f0d697;
   --text: #eef0f6;
   --muted: #9aa1b5;
   --accent: #f5b83d;
@@ -18,6 +20,7 @@
   --dusk: #8e4ec6;
 
   --gutter: 8px;
+  --display: 'Barlow Condensed', system-ui, sans-serif;
   --card-w: 108px;
   --card-h: 148px;
 
@@ -41,7 +44,10 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: radial-gradient(120% 60% at 50% -10%, #1c2133 0%, transparent 70%), var(--bg);
+  /* A starry night behind every screen. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Ccircle cx='318' cy='130' r='1.2' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='353' cy='378' r='1.2' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='14' cy='238' r='0.6' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='26' cy='80' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='240' cy='126' r='0.8' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='52' cy='293' r='0.6' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='374' cy='110' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='93' cy='392' r='0.8' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='390' cy='36' r='0.6' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='316' cy='227' r='0.6' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='0' cy='2' r='0.6' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='84' cy='85' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='101' cy='276' r='1.2' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='104' cy='93' r='1.2' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='196' cy='152' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='212' cy='84' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='33' cy='169' r='0.8' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='300' cy='1' r='1.2' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='362' cy='173' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='181' cy='156' r='0.8' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='161' cy='94' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='360' cy='90' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='11' cy='383' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='9' cy='281' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='192' cy='296' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='23' cy='362' r='0.6' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='100' cy='60' r='0.6' fill='%23cfe0ff' opacity='0.4'/%3E%3Ccircle cx='176' cy='262' r='0.8' fill='%23cfe0ff' opacity='0.6'/%3E%3Ccircle cx='128' cy='397' r='0.8' fill='%23cfe0ff' opacity='0.25'/%3E%3Ccircle cx='301' cy='383' r='0.8' fill='%23cfe0ff' opacity='0.4'/%3E%3C/svg%3E"),
+    radial-gradient(130% 90% at 50% 30%, #2a2a55, #090a17 80%);
   background-attachment: fixed;
   color: var(--text);
   overscroll-behavior: none;
@@ -260,13 +266,8 @@ button {
   height: var(--card-h);
   border-radius: 10px;
   padding: 6px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--faction) 35%, var(--surface-2)),
-    var(--surface)
-  );
-  border: 2px solid var(--faction);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.45);
+  background: #151629;
+  border: 2px solid #b9a675;
   display: grid;
   grid-template-rows: minmax(0, 56%) auto minmax(0, 1fr);
   overflow: visible;
@@ -292,9 +293,10 @@ button {
   left: -9px;
   width: 30px;
   height: 30px;
-  font-size: 17px;
-  background: var(--mana);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  font-size: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--cream);
+  background: radial-gradient(circle at 35% 30%, #7cc0ff, #1d55a8);
   z-index: 1;
 }
 
@@ -303,15 +305,14 @@ button {
   display: grid;
   place-items: center;
   min-height: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--faction) 55%, transparent), transparent);
 }
 
-/* The line art sits straight on the card background: no box, no disc. */
+/* The line art sits on a soft glow in its faction's colour: no box, no line under it. */
 .card__art .emblem,
 .card__art .card-art {
-  width: 100%;
-  height: 100%;
-  max-width: 68px;
-  max-height: 100%;
+  width: 82%;
+  height: 82%;
 }
 
 .card__name {
@@ -374,8 +375,8 @@ button {
   width: 29px;
   height: 29px;
   font-size: 17px;
-  border-radius: 8px;
-  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 50%;
+  border: 2px solid var(--cream);
   z-index: 1;
 }
 
@@ -429,21 +430,14 @@ button {
 
 /* ---------- Drag and drop ---------- */
 
-/* Hand cards cast a slight shadow onto the card beside them; ones you can afford and play glow gold and lift. */
-.hand__slot .card {
-  box-shadow: -4px 3px 10px rgb(0 0 0 / 0.55);
-}
-
+/* Cards you can afford and play have a gold outline and lift. */
 .hand__slot:not(.hand__slot--playable) .card {
   filter: brightness(0.8) saturate(0.85);
 }
 
 .hand__slot--playable .card {
   translate: 0 -6px;
-  box-shadow:
-    0 0 0 3px var(--accent),
-    0 0 14px 3px rgb(245 184 61 / 0.5),
-    -4px 3px 10px rgb(0 0 0 / 0.55);
+  box-shadow: 0 0 0 3px var(--accent);
 }
 
 .hand__slot--dragging {
@@ -553,22 +547,27 @@ button {
   min-width: 200px;
   min-height: 48px;
   border-radius: 24px;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .primary {
-  border: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
+  background: var(--accent);
   color: #1b1405;
-  box-shadow: 0 4px 14px rgb(245 184 61 / 0.25);
+  border: 3px solid var(--cream);
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
 }
 
 .primary--alt {
   background: transparent;
-  color: var(--accent);
-  border: 2px solid var(--accent);
-  box-shadow: none;
+  color: var(--cream);
+  border: 2px solid var(--cream);
+  outline: 0;
 }
 
 .primary:active,
@@ -577,12 +576,13 @@ button {
 }
 
 .primary:disabled {
-  opacity: 0.5;
+  background: #3b3c5a;
+  color: #a9a6c8;
 }
 
 .secondary {
-  border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--brass);
+  background: var(--surface);
 }
 
 .overlay--detail {

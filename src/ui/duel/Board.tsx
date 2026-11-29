@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { canAttack, getCard, HIDDEN, viewFor, type PlayerId } from '../../rules';
+import { canAttack, getCard, HIDDEN, MAX_MANA, viewFor, type PlayerId } from '../../rules';
 import { artUrl } from '../art';
 import { FADE_SECONDS, useDurationScale } from '../motion';
 import { useReduceMotion } from '../useReduceMotion';
@@ -30,11 +30,23 @@ export function FxLayer({ fx }: { fx: Fx[] }) {
   );
 }
 
+/** Mana as a row of gems: filled ones can be spent, outlined ones are spent, faint ones not yet gained. */
+function Gems({ mana, max }: { mana: number; max: number }) {
+  return (
+    <span className="gems" aria-hidden="true">
+      {Array.from({ length: MAX_MANA }, (_, i) => (
+        <i key={i} className={i < mana ? 'gem gem--on' : i < max ? 'gem gem--spent' : 'gem'} />
+      ))}
+    </span>
+  );
+}
+
 /**
- * The top of the screen: leave, the opponent's hand as card backs peeking from the top edge (faces only for
- * cards you are allowed to see), and the opponent's mana and deck.
+ * The top of the screen: leave and the match log, the opponent's hand as card backs peeking from the top edge
+ * (faces only for cards you are allowed to see), their mana and deck, and their hero at the right, where a
+ * thumb can reach it.
  */
-export function OpponentTop() {
+export function OpponentTop({ input, logOpen, onLog }: { input: Input; logOpen: boolean; onLog(): void }) {
   const game = useDuel((s) => s.game)!;
   const leave = useDuel((s) => s.leave);
   const p = game.players[AI];
@@ -43,8 +55,19 @@ export function OpponentTop() {
   const gaps = Math.max(1, hand.length - 1);
   return (
     <div className="opp-top" data-zone="opponent-bar">
-      <button type="button" className="icon-button" aria-label="Leave match" onClick={leave}>
+      <button type="button" className="icon-button duel__leave" aria-label="Leave match" onClick={leave}>
         ✕
+      </button>
+      <button
+        type="button"
+        className="icon-button duel__log"
+        aria-label="Match log"
+        aria-expanded={logOpen}
+        onClick={onLog}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3h11a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 8h7M8 12h7M8 16h4" />
+        </svg>
       </button>
       <div className="opp-hand" aria-label={`Opponent hand, ${hand.length} cards`}>
         {hand.map((c, i) => {
@@ -67,18 +90,23 @@ export function OpponentTop() {
         })}
       </div>
       <div className="opp-top__stats">
-        <span className="duel-bar__mana" aria-label={`Opponent mana ${p.mana} of ${p.maxMana}`}>
-          ◆ {p.mana}/{p.maxMana}
-        </span>
-        <span className="duel-bar__stat" aria-label="Opponent deck">
-          ▤ {p.deck.length}
+        <Gems mana={p.mana} max={p.maxMana} />
+        <span className="duel-bar__counts">
+          <span className="duel-bar__mana" aria-label={`Opponent mana ${p.mana} of ${p.maxMana}`}>
+            ◆ {p.mana}/{p.maxMana}
+          </span>
+          <span className="duel-bar__stat" aria-label="Opponent deck">
+            ▤ {p.deck.length}
+          </span>
         </span>
       </div>
+      <HeroSlot side={AI} input={input} />
     </div>
   );
 }
 
-export function HeroBar() {
+/** Your hero, mana and deck, and the main button. */
+export function HeroBar({ input }: { input: Input }) {
   const game = useDuel((s) => s.game)!;
   const busy = useDuel((s) => s.busy);
   const pass = useDuel((s) => s.pass);
@@ -91,32 +119,28 @@ export function HeroBar() {
   } else if (busy && game.priority === HUMAN) label = '…';
   return (
     <div className="duel-bar duel-bar--player" data-zone="player-bar">
-      <span className="duel-bar__mana" aria-label={`Mana ${p.mana} of ${p.maxMana}`}>
-        ◆ {p.mana}/{p.maxMana}
-      </span>
-      <span className="duel-bar__stat" aria-label="Your deck">
-        ▤ {p.deck.length}
-      </span>
+      <HeroSlot side={HUMAN} input={input} />
+      <div className="duel-bar__stats">
+        <Gems mana={p.mana} max={p.maxMana} />
+        <span className="duel-bar__counts">
+          <span className="duel-bar__mana" aria-label={`Mana ${p.mana} of ${p.maxMana}`}>
+            ◆ {p.mana}/{p.maxMana}
+          </span>
+          <span className="duel-bar__stat" aria-label="Your deck">
+            ▤ {p.deck.length}
+          </span>
+        </span>
+      </div>
       {game.phase !== 'mulligan' && game.phase !== 'over' && (
         <button
           type="button"
-          className={`end-turn${label === 'Resolve' ? ' end-turn--resolve' : ''}`}
+          className={`end-turn${label === 'Resolve' ? ' end-turn--resolve' : ''}${label.startsWith('Opp') ? ' end-turn--waiting' : ''}`}
           disabled={!enabled}
           onClick={() => void pass()}
         >
           {label}
         </button>
       )}
-    </div>
-  );
-}
-
-/** One side of the board: the unit row, and the hero's slot at its right (the target for attacks on the hero). */
-export function BoardSide({ side, input }: { side: PlayerId; input: Input }) {
-  return (
-    <div className={`duel-side duel-side--${side === HUMAN ? 'player' : 'opponent'}`}>
-      <BoardRow side={side} input={input} />
-      <HeroSlot side={side} input={input} />
     </div>
   );
 }
@@ -191,6 +215,9 @@ export function BoardRow({ side, input }: { side: PlayerId; input: Input }) {
             }}
           >
             <UnitFace s={game} unit={u} />
+            <span className="unit__name" aria-hidden="true">
+              {card.name}
+            </span>
             {sleeping && (
               <span className="unit__zz" aria-label="Cannot attack now">
                 Zz
@@ -211,7 +238,7 @@ export function BoardRow({ side, input }: { side: PlayerId; input: Input }) {
   );
 }
 
-/** A hero at the right end of its board row: portrait art and HP, and the drop zone for attacks and spells. */
+/** A hero: portrait art and HP, and the drop zone for attacks and spells on that hero. */
 export function HeroSlot({ side, input }: { side: PlayerId; input: Input }) {
   const game = useDuel((s) => s.game)!;
   const art = useDuel((s) => s.heroArt[side]);

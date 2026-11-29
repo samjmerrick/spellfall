@@ -19,13 +19,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
       manifest: {
         name: 'Spellfall',
         short_name: 'Spellfall',
         description: 'A portrait-mode, three-lane card battler.',
-        theme_color: '#0f1117',
-        background_color: '#0f1117',
+        theme_color: '#101127',
+        background_color: '#101127',
         display: 'standalone',
         orientation: 'portrait',
         // start_url and scope are left to vite-plugin-pwa: it uses the resolved base, including `--base=/spellfall/`

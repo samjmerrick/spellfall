@@ -1,6 +1,6 @@
 # Spellfall
 
-A single-player, portrait-mode card battler for phones: an open board where you choose every attack's target, spell
+A single-player card battler for phones and desktop browsers: an open board where you choose every attack's target, spell
 speeds, priority and a stack that lets the opponent answer on either turn, and five colour factions. Quick Play,
 roguelike runs, meta progression and deck building. Installable, offline-capable web app.
 
