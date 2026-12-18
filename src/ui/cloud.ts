@@ -1,5 +1,5 @@
 // Optional cloud saves, UI side. The game never waits for this: it plays and saves locally exactly as when signed
-// out. When the player signs in (PocketBase Google OAuth2 popup) the profile is synced with `spellfall_saves` using
+// out. When the player signs in (through the platform's kit, see kit()) the profile is synced with `spellfall_saves` using
 // the rules in src/save/cloud.ts (newest change wins).
 import { create } from 'zustand';
 import { pocketBaseCloud, syncProfile } from '../save';
@@ -33,6 +33,23 @@ const PUSH_DELAY_MS = 4000;
 const SAFE_SCREENS: Screen[] = ['menu', 'settings', 'stats', 'decks', 'collection', 'quickplay', 'runStart'];
 
 let clientPromise: Promise<PocketBaseClient> | undefined;
+// The platform's kit (/kit/kit.js): in a Home Screen app on iPhone it signs in through Safari, elsewhere with Google.
+// Loaded only when signing in, since the game also runs where there is no platform; without it, Google as before.
+interface Kit {
+  signIn(pb: PocketBaseClient): Promise<unknown>;
+}
+let kitPromise: Promise<Kit | undefined> | undefined;
+function kit(): Promise<Kit | undefined> {
+  kitPromise ??= new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = '/kit/kit.js';
+    script.onload = () => resolve((window as { bee?: Kit }).bee);
+    script.onerror = () => resolve(undefined);
+    document.head.append(script);
+  });
+  return kitPromise;
+}
+
 function client(): Promise<PocketBaseClient> {
   // Same-origin PocketBase: `/` is the host root even though the game lives under /spellfall/.
   clientPromise ??= import('pocketbase').then((m) => new m.default('/'));
@@ -135,8 +152,8 @@ async function runSync(allowPull: boolean) {
 
 export async function signIn() {
   try {
-    const pb = await client();
-    await pb.collection('users').authWithOAuth2({ provider: 'google' });
+    const [pb, bee] = await Promise.all([client(), kit()]);
+    await (bee ? bee.signIn(pb) : pb.collection('users').authWithOAuth2({ provider: 'google' }));
     useCloud.setState({ user: displayName(pb), status: 'idle', message: null });
     await syncNow(true);
   } catch (err) {

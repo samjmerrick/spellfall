@@ -33,7 +33,7 @@ export function CloudSection() {
           data-testid="cloud-sign-in"
           onClick={() => void signIn()}
         >
-          Sign in with Google
+          Sign in
         </button>
       )}
       {message && (
