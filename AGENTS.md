@@ -10,13 +10,13 @@ Single-player card battler (PWA) for phones (portrait) and desktop: open board w
 - `pnpm test` — Vitest unit and simulation tests (includes a light bot smoke test, about a minute; `SIM_SCALE=10 pnpm test:sim` for the full soak)
 - `pnpm test:sim` — only the simulation tests (CI runs `coverage` + `test:sim` instead of `test`)
 - `pnpm coverage` — unit tests with the coverage gate (≥90%) on `src/rules`, `src/run` and `src/save`
-- `pnpm e2e` — Playwright (builds, serves on :4173, tests at 360×740, 390×844, 430×932, plus desktop at 1440×900 and 1024×640)
+- `pnpm e2e` — Playwright (builds both versions, serves on :4173, tests at 360×740, 390×844, 430×932, plus desktop at 1440×900 and 1024×640). `SESSION_DIR=<folder of the session hooks>` runs `cloud.spec.ts` against a real PocketBase
 - `pnpm screens` — regenerate the committed screenshots in `docs/screens/` (every screen at the 3 phone viewports and 1440×900; also checks overflow)
 - `pnpm sim [n] [easy|normal|hard] [easy|normal|hard] [factionA] [factionB]` — bot-vs-bot matches (win rate, first-player win rate, turns)
 - `pnpm sim:run [n] [easy|normal|hard] [ascension]` — bot roguelike runs per hero, all cards, heroes and relics (win rate, nodes cleared)
 - `pnpm content:text` — rewrite every card's `text` in `cards.json` from its data (`src/rules/text.ts`)
 - `pnpm content:paths` — regenerate `tests/fixtures/run-paths.json` (e2e run paths) after run or content changes
-- `pnpm build` — production build in `dist/` (PWA, cloud sync included). Bee builds it with `vite build --base=/spellfall/` (see Hosting)
+- `pnpm build` — production build in `dist/`, without cloud saves. `CLOUD_SAVES=1 pnpm build` includes them (see Hosting)
 
 ## Folder rules
 
@@ -61,36 +61,39 @@ Single-player card battler (PWA) for phones (portrait) and desktop: open board w
 
 ## Hosting
 
-**Host: https://apps.samjmerrick.com/spellfall/** (Sam's home server "bee", the apps platform in `~/apps`). Every
-push to `main` is built and deployed there by `~/apps/bin/deploy` (a GitHub webhook, with a 15-minute poll as a
-fallback): `pnpm install --frozen-lockfile && pnpm exec tsc -b && pnpm exec vite build --base=/spellfall/`, served by Caddy
-from `/spellfall/` with deep links falling back to `index.html`. Merging to `main` is the release; there is nothing to
-publish by hand. The `spellfall` entry in `~/apps/apps.json` holds the build command, so keep `pnpm build` and the
-`--base` flag working. The app must keep working under any base path: use `import.meta.env.BASE_URL`, never a hard-coded `/`.
+The game is static files that anyone can host in any folder; the README says how, and has the cloud-save rules for players.
 
-- **PWA under the prefix:** the manifest `scope` and `start_url` and the service worker scope follow the Vite base
-  (`/spellfall/`). The service worker auto-updates (a new build installs and reloads the page); the host sends
-  `Cache-Control: no-cache` so `sw.js`, `index.html` and the manifest are always revalidated.
-- **Cloud saves (optional):** PocketBase on the same origin (`/api`, `/_/`) with Google sign-in. The game is local-first:
-  signed out it works exactly as before, offline included. Signed in, the profile syncs to the `spellfall_saves`
-  collection (`pocketbase/migrations/`, copied to the platform's PocketBase by `bin/deploy`; owner-only API rules). Sync logic is
-  `src/save/cloud.ts` (newest change time wins, anything pulled is checked by `migrate`/Zod), the PocketBase adapter is
-  `src/save/pocketbase.ts`, the UI is `src/ui/cloud.ts` and the Cloud save section in Settings. A profile change bumps
-  nothing in the schema: the change time lives beside the save (`savedAt` in the slot record). The collection name and
-  slots are a contract with the migration: change both together, with a new migration file, never by editing the old one.
-- To try a branch on bee without touching the live game, add a temporary entry to `~/apps/apps.json` with `"ref": "<branch>"`
-  and a different name and base (for example `spellfall-test` and `--base=/spellfall-test/`), run `bin/deploy <name>`,
-  then remove the entry, its `sites/<name>` and its Caddy snippet.
+- **Any folder:** Vite's base is relative (`./`). Use `import.meta.env.BASE_URL`, never a hard-coded `/`. The only
+  root-relative addresses are `/api/` and `/auth/`, and only cloud saves may use them. `vite build --base=/some/folder/` must
+  keep working too: hosts build with it.
+- **Service worker** (`src/sw.ts`): answers only for the files in its precache list, so it can't touch other games, `/api` or
+  `/auth` on the same host. No fallback page, no runtime caching, and a redirected page is refused. It auto-updates: a new
+  build installs and reloads the page.
+- **Cloud saves are off by default.** `CLOUD_SAVES=1` when building sets `__CLOUD_SAVES__` (`vite.config.ts`). The default build must not show
+  anything about accounts, ask for `/api` or `/auth`, or contain the PocketBase SDK.
+- **The page never holds a token.** The sign-in is a cookie that `/auth/` sets. Create the PocketBase client with an empty
+  `BaseAuthStore`, never the default store: that one sends tokens left in local storage by other games on the origin. The cookie can
+  become someone else's at any time, so always ask for records by user id.
+- `src/vendor/session/` is third-party: don't edit it, only replace it with a newer version.
+- **Never lose progress.** Which copy wins is decided in `src/save/cloud.ts` (pure, unit-tested); `src/ui/cloud.ts` asks the
+  server and shows the result; `src/ui/app.ts` writes the save and notices other tabs. `tests/e2e/cloud.spec.ts` and
+  `hosting.spec.ts` test it. Traps: a new or merely opened save looks newer than the account's, so compare progress
+  (`progressOf`) and the save as it was before asking (`Mark`), not only times; put a copy somewhere safe before
+  replacing it; and go through `showProfile` to replace the profile, because the run and match stores hold parts of the old one.
+- The change time and owner live beside the save in the slot record (`savedAt`, `owner`), not in the profile, so they need no
+  schema bump. The collection name, fields and slots are a contract with `pocketbase/migrations/`: change both together, with a
+  new migration file, never by editing the old one.
 
 ## Working rules
 
 - One milestone (V0–V8, see spec) per branch and PR; don't start the next until CI is green. CI runs on PRs and `main`
-  (jobs `check` and `e2e` in parallel). Merging a PR deploys it to bee (see "Hosting").
+  (jobs `check` and `e2e` in parallel). Merging to `main` can deploy: check with the owner first. Pushing a `v*` tag makes a
+  GitHub release with both builds.
+- The repository is public: no real hostnames, addresses or names in code, tests, docs or commits.
 - Spec silent on something? Pick the simplest option and log it in `docs/decisions.md` (date, question, decision).
 - Any game-rule change updates `docs/spec.md` in the same PR.
 - After UI changes, run `pnpm e2e` and look at `test-results/screens/*.png` before committing.
 - New dependency → one-line reason in the PR description.
 - **Show changes every time.** After every batch of changes, show the owner screenshots (`pnpm screens`, or
   `test-results/screens/*.png` from `pnpm e2e`) of what changed, with a short list of what to look at; UI changes are shown
-  before their PR. After a merge, check the bee deploy went through (https://apps.samjmerrick.com/spellfall/). If it failed,
-  say so; never skip it silently.
+  before their PR.

@@ -24,7 +24,17 @@ const determinism = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'coverage', 'test-results', 'playwright-report'] },
+  {
+    ignores: [
+      'src/vendor',
+      'dist',
+      'dist-cloud',
+      'dev-dist',
+      'coverage',
+      'test-results',
+      'playwright-report',
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

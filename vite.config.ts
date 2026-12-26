@@ -3,12 +3,16 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Base path for `pnpm build` (default `/`). The host is apps.samjmerrick.com/spellfall/ (built with
-// `--base=/spellfall/` by ~/apps/bin/deploy).
-const base = process.env.VITE_BASE ?? '/';
+// Cloud saves are off unless the build is asked for them: `CLOUD_SAVES=1 pnpm build` (see the README).
+const setting = (process.env.CLOUD_SAVES ?? '').trim().toLowerCase();
+if (!['', '0', '1', 'false', 'true'].includes(setting))
+  throw new Error(`CLOUD_SAVES must be 1 or 0, not "${process.env.CLOUD_SAVES}"`);
+const cloudSaves = setting === '1' || setting === 'true';
 
 export default defineConfig({
-  base,
+  // Relative, so the built files work in any folder. `vite build --base=/some/folder/` also works.
+  base: './',
+  define: { __CLOUD_SAVES__: JSON.stringify(cloudSaves) },
   build: {
     // Card art stays as separate hashed files (cached by the service worker), never inlined into the JS.
     assetsInlineLimit: (file, content) =>
@@ -19,17 +23,19 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
       manifest: {
         name: 'Spellfall',
         short_name: 'Spellfall',
-        description: 'A portrait-mode, three-lane card battler.',
+        description: 'A single-player card battler: pick your targets, answer every spell.',
         theme_color: '#101127',
         background_color: '#101127',
         display: 'standalone',
         orientation: 'portrait',
-        // start_url and scope are left to vite-plugin-pwa: it uses the resolved base, including `--base=/spellfall/`
-        // from the command line, which `process.env.VITE_BASE` above would not see.
+        // start_url and scope are left to vite-plugin-pwa: it uses the base, so they are the game's own folder.
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

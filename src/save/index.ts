@@ -9,8 +9,8 @@ export * from './pocketbase';
 export { migrate } from './migrations';
 
 /**
- * The browser's IndexedDB, through idb-keyval. Spellfall has its own database, so it never reads or overwrites a
- * Lanefall save served from the same origin (both live on the same github.io host).
+ * The browser's IndexedDB, through idb-keyval. Spellfall has its own database, so it never reads or overwrites the
+ * save of another game on the same origin.
  */
 let db: ReturnType<typeof createStore> | undefined;
 const store = () => (db ??= createStore('spellfall', 'keyval'));

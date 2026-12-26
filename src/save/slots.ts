@@ -18,14 +18,26 @@ export interface SlotRecord {
   json: string;
   /** When this profile was last changed on this device (ms since epoch). Cloud sync compares it with the cloud copy. Absent in older saves. */
   savedAt?: number;
+  /** Whose save this is: the id of the account it was last synced with. Absent until someone has signed in. */
+  owner?: string;
 }
 
 export type LoadResult =
-  | { status: 'ok'; profile: Profile; slot: 0 | 1; seq: number; fellBack: boolean; savedAt: number }
+  | {
+      status: 'ok';
+      profile: Profile;
+      slot: 0 | 1;
+      seq: number;
+      fellBack: boolean;
+      savedAt: number;
+      owner: string | null;
+    }
   | { status: 'empty' }
   | { status: 'corrupt'; raw: [unknown, unknown] };
 
-function readSlot(value: unknown): { seq: number; profile: Profile; savedAt: number } | null {
+function readSlot(
+  value: unknown,
+): { seq: number; profile: Profile; savedAt: number; owner: string | null } | null {
   if (typeof value !== 'object' || value === null) return null;
   const rec = value as Partial<SlotRecord>;
   if (typeof rec.seq !== 'number' || typeof rec.json !== 'string' || typeof rec.checksum !== 'string')
@@ -33,7 +45,8 @@ function readSlot(value: unknown): { seq: number; profile: Profile; savedAt: num
   if (checksum(rec.json) !== rec.checksum) return null;
   try {
     const savedAt = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) ? rec.savedAt : 0;
-    return { seq: rec.seq, profile: migrate(JSON.parse(rec.json)), savedAt };
+    const owner = typeof rec.owner === 'string' ? rec.owner : null;
+    return { seq: rec.seq, profile: migrate(JSON.parse(rec.json)), savedAt, owner };
   } catch {
     return null;
   }
@@ -57,6 +70,7 @@ export async function loadProfile(store: KeyValueStore): Promise<LoadResult> {
     slot: best,
     seq: slots[best]!.seq,
     savedAt: slots[best]!.savedAt,
+    owner: slots[best]!.owner,
     fellBack: slots[best]!.seq < newestSeq || valid.length < raw.filter((r) => r !== undefined).length,
   };
 }
@@ -64,18 +78,24 @@ export async function loadProfile(store: KeyValueStore): Promise<LoadResult> {
 /**
  * Writes the profile to the older (or invalid) slot with the next sequence number. `savedAt` is the change time
  * kept for cloud sync: now for a local change, or the cloud copy's time when a pulled profile is stored.
+ *
+ * `after` is the sequence number this page last read or wrote (-1 for none). If the store has moved on, another tab
+ * has saved since: nothing is written and the result is null, so an old tab can't replace a newer save.
  */
 export async function saveProfile(
   store: KeyValueStore,
   profile: Profile,
   savedAt: number = Date.now(),
-): Promise<{ slot: 0 | 1; seq: number }> {
+  options: { owner?: string | null; after?: number } = {},
+): Promise<{ slot: 0 | 1; seq: number } | null> {
   const slots = [readSlot(await store.get(SLOT_KEYS[0])), readSlot(await store.get(SLOT_KEYS[1]))];
   const seqs = slots.map((s) => s?.seq ?? -1);
+  if (options.after !== undefined && Math.max(...seqs) !== options.after) return null;
   const slot: 0 | 1 = seqs[0]! <= seqs[1]! ? 0 : 1;
   const seq = Math.max(...seqs) + 1;
   const json = JSON.stringify(profile);
   const record: SlotRecord = { seq, checksum: checksum(json), json, savedAt };
+  if (options.owner) record.owner = options.owner;
   await store.set(SLOT_KEYS[slot], record);
   return { slot, seq };
 }

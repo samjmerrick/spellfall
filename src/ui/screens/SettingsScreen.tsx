@@ -121,7 +121,7 @@ export function SettingsScreen() {
             : 'Checking…'}
       </p>
 
-      <CloudSection />
+      {__CLOUD_SAVES__ && <CloudSection />}
 
       <h2 className="label">Backup</h2>
       <button type="button" className="secondary wide" onClick={() => void copy()}>
