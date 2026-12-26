@@ -7,6 +7,7 @@ export function MenuScreen() {
   const go = useApp((s) => s.go);
   const profile = useApp((s) => s.profile);
   const fellBack = useApp((s) => s.fellBack);
+  const notice = useApp((s) => s.notice);
   const active = profile.activeRun;
   const resume = useRun((s) => s.resume);
   const runError = useRun((s) => s.error);
@@ -33,6 +34,11 @@ export function MenuScreen() {
       {fellBack && (
         <p className="notice" role="status">
           Your latest save was damaged, so the previous one was loaded.
+        </p>
+      )}
+      {notice && (
+        <p className="notice" role="status" data-testid="save-notice">
+          {notice}
         </p>
       )}
       {runError && !active && (

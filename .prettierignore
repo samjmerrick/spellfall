@@ -1,8 +1,10 @@
 pnpm-lock.yaml
 dist
+dist-cloud
 dev-dist
 coverage
 docs/spec.md
 docs/v1
 docs/balance.md
 .claude
+src/vendor

@@ -1,7 +1,7 @@
 // The PocketBase side of cloud sync: maps CloudStore onto the `spellfall_saves` collection (one record per user and
 // slot; see pocketbase/migrations). The client is typed structurally so tests can pass a mock and the game only
-// loads the real SDK when cloud sync is in the build and the player asks for it.
-import type { CloudRecord, CloudSlot, CloudStore } from './cloud';
+// loads the real SDK when cloud saves are in the build and someone is signed in.
+import { CloudChangedError, type CloudRecord, type CloudSlot, type CloudStore } from './cloud';
 import { CURRENT_SCHEMA, type Profile } from './profile';
 
 export const SAVES_COLLECTION = 'spellfall_saves';
@@ -15,24 +15,21 @@ export interface SaveRow {
 
 /** The part of the PocketBase SDK client that sync uses. */
 export interface PocketBaseLike {
-  authStore: { isValid: boolean; record: { id: string } | null };
+  filter(raw: string, params: Record<string, unknown>): string;
   collection(name: string): {
-    getFullList(options?: { sort?: string }): Promise<SaveRow[]>;
+    getFullList(options: { filter: string }): Promise<SaveRow[]>;
     create(body: Record<string, unknown>): Promise<SaveRow>;
     update(id: string, body: Record<string, unknown>): Promise<SaveRow>;
   };
 }
 
-export function pocketBaseCloud(pb: PocketBaseLike): CloudStore {
+/** The saves of the person with this id. The sign-in is a cookie, which can become someone else's at any time. */
+export function pocketBaseCloud(pb: PocketBaseLike, user: string): CloudStore {
   const rows = () => pb.collection(SAVES_COLLECTION);
-  const userId = () => {
-    if (!pb.authStore.isValid || !pb.authStore.record) throw new Error('Not signed in');
-    return pb.authStore.record.id;
-  };
   // Record ids by slot, remembered from the last list() so a write is a plain update.
   const ids = new Map<number, string>();
   const refresh = async () => {
-    const list = await rows().getFullList();
+    const list = await rows().getFullList({ filter: pb.filter('user = {:user}', { user }) });
     ids.clear();
     for (const r of list) ids.set(r.slot, r.id);
     return list;
@@ -40,7 +37,6 @@ export function pocketBaseCloud(pb: PocketBaseLike): CloudStore {
 
   return {
     async list(): Promise<CloudRecord[]> {
-      userId();
       return (await refresh())
         .filter((r) => r.slot === 1 || r.slot === 2)
         .map((r) => ({ slot: r.slot as CloudSlot, updatedAt: r.updatedAt, data: r.data }));
@@ -48,19 +44,17 @@ export function pocketBaseCloud(pb: PocketBaseLike): CloudStore {
     async write(slot, updatedAt, profile: Profile) {
       const body = { slot, updatedAt, schemaVersion: CURRENT_SCHEMA, data: profile };
       const existing = ids.get(slot);
-      if (existing) {
-        await rows().update(existing, body);
-        return;
-      }
       try {
-        const created = await rows().create({ ...body, user: userId() });
-        ids.set(slot, created.id);
+        if (existing) await rows().update(existing, body);
+        else await rows().create({ ...body, user });
       } catch (err) {
-        // Another device created this slot since list(): the unique (user, slot) index refused it. Update instead.
+        // Another device may have made this slot since list() (the unique (user, slot) index refuses a second one),
+        // or the record may be gone. Look at what is there now rather than overwrite it.
+        const status = (err as { status?: number }).status;
+        if (status !== 400 && status !== 404) throw err;
         await refresh();
-        const raced = ids.get(slot);
-        if (!raced) throw err;
-        await rows().update(raced, body);
+        if (ids.get(slot) !== existing) throw new CloudChangedError('The cloud save changed', { cause: err });
+        throw err;
       }
     },
   };

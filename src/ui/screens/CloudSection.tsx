@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { prepareCloud, signIn, signOut, syncNow, useCloud } from '../cloud';
+import { signIn, signOut, syncNow, useCloud } from '../cloud';
 
-/** Optional Google sign-in for cloud saves. Not rendered when the server is unreachable. */
+/** Optional sign-in for cloud saves. Only in builds with them, and not rendered while the server is unreachable. */
 export function CloudSection() {
   const { available, user, status, message } = useCloud();
   useEffect(() => {
-    void prepareCloud();
+    if (!useCloud.getState().available) void syncNow();
   }, []);
   if (!available) return null;
   const busy = status === 'syncing';
@@ -19,7 +19,7 @@ export function CloudSection() {
       </p>
       {user ? (
         <>
-          <button type="button" className="secondary wide" disabled={busy} onClick={() => void syncNow(true)}>
+          <button type="button" className="secondary wide" disabled={busy} onClick={() => void syncNow()}>
             {busy ? 'Syncing…' : 'Sync now'}
           </button>
           <button type="button" className="secondary wide" onClick={() => void signOut()}>

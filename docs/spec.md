@@ -238,7 +238,7 @@ The two boards share a courtyard (paved rings around the mark of a fallen star),
 
 ## Tech stack and architecture
 
-Unchanged from Lanefall: strict TypeScript, Vite and pnpm, React with Zustand and Motion, vite-plugin-pwa, idb-keyval over IndexedDB, Zod for content, Vitest and Playwright, ESLint and Prettier, GitHub Actions CI. Playwright also runs the desktop layout at 1440 × 900 and 1024 × 640. The game is hosted at https://apps.samjmerrick.com/spellfall/, built and deployed from `main` after each merge, with optional PocketBase cloud saves. Changes are reviewed as screenshots.
+Unchanged from Lanefall: strict TypeScript, Vite and pnpm, React with Zustand and Motion, vite-plugin-pwa, idb-keyval over IndexedDB, Zod for content, Vitest and Playwright, ESLint and Prettier, GitHub Actions CI. Playwright also runs the desktop layout at 1440 × 900 and 1024 × 640. The game is static files that can be hosted in any folder, with optional PocketBase cloud saves that are off by default (see the README). Changes are reviewed as screenshots.
 
 **Folders**
 

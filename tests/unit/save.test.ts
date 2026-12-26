@@ -166,7 +166,7 @@ describe('two save slots', () => {
   it('alternates slots, always writing the older one', async () => {
     const store = memoryStore();
     const writes = [];
-    for (let i = 0; i < 4; i++) writes.push(await saveProfile(store, { ...sample(), nextDeckId: i + 1 }));
+    for (let i = 0; i < 4; i++) writes.push((await saveProfile(store, { ...sample(), nextDeckId: i + 1 }))!);
     expect(writes.map((w) => w.slot)).toEqual([0, 1, 0, 1]);
     expect(writes.map((w) => w.seq)).toEqual([0, 1, 2, 3]);
     const res = await loadProfile(store);
@@ -176,14 +176,14 @@ describe('two save slots', () => {
   it('falls back to the other slot when the newest is corrupted', async () => {
     const store = memoryStore();
     await saveProfile(store, { ...sample(), nextDeckId: 2 });
-    const { slot } = await saveProfile(store, { ...sample(), nextDeckId: 3 });
+    const { slot } = (await saveProfile(store, { ...sample(), nextDeckId: 3 }))!;
     const rec = store.data[SLOT_KEYS[slot]] as { json: string };
     rec.json = rec.json.replace('"nextDeckId":3', '"nextDeckId":9'); // checksum no longer matches
     const res = await loadProfile(store);
     expect(res).toMatchObject({ status: 'ok', fellBack: true });
     expect(res.status === 'ok' && res.profile.nextDeckId).toBe(2);
     // The next write replaces the corrupted slot, not the good one.
-    const next = await saveProfile(store, { ...sample(), nextDeckId: 4 });
+    const next = (await saveProfile(store, { ...sample(), nextDeckId: 4 }))!;
     expect(next.slot).toBe(slot);
   });
 

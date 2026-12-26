@@ -93,11 +93,15 @@ interface DuelStore {
   setPick(pick: Pick | null): void;
   showDetail(cardId: string | null): void;
   leave(): void;
+  /** Ends the match without a word or a save: its profile is no longer the one on screen. */
+  stop(): void;
 }
 
 const LOG_LIMIT = 200;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let fxId = 1;
+/** Goes up when a match starts or is stopped, so the effects of an earlier one never change a later one. */
+let current = 0;
 
 /** Milliseconds each event holds the screen for, before the speed scale. */
 function eventMs(e: GameEvent): number {
@@ -179,6 +183,7 @@ export const useDuel = create<DuelStore>((set, get) => {
    * play (so damage numbers land on units that may then die), then snaps to the new state.
    */
   async function step(action: Action): Promise<void> {
+    const match = current;
     const game = get().game!;
     const { state, events } = applyAction(game, action);
     const scale = currentScale();
@@ -196,6 +201,7 @@ export const useDuel = create<DuelStore>((set, get) => {
       feedbackFor(e);
       const ms = own && (e.type === 'UnitPlayed' || e.type === 'SpellCast') ? 0 : eventMs(e) * scale;
       if (ms > 0) await sleep(ms);
+      if (match !== current) return;
     }
     set((st) => ({
       game: state,
@@ -237,12 +243,15 @@ export const useDuel = create<DuelStore>((set, get) => {
 
   /** Runs the AI while it has priority, and auto-passes for the player when they have no response. */
   async function loop(): Promise<void> {
+    const match = current;
     for (let guard = 0; guard < 500; guard++) {
+      if (match !== current) return;
       const s = get().game;
       if (!s || s.phase === 'over') break;
       if (s.phase === 'mulligan') {
         if (!s.players[AI].mulliganed) {
           const { action, rng } = await runDuelAi(get().difficulty, aiView(s), get().aiRng);
+          if (match !== current) return;
           set({ aiRng: rng });
           await step(action);
           continue;
@@ -252,11 +261,13 @@ export const useDuel = create<DuelStore>((set, get) => {
       if (s.priority === AI) {
         set({ busy: true });
         const ai = await runDuelAi(get().difficulty, aiView(s), get().aiRng);
+        if (match !== current) return;
         const action: Action = ai.action;
         set({ aiRng: ai.rng });
         const text = describe(action, s);
         if (text) set({ banner: { id: fxId++, text } });
         await sleep(250 * currentScale());
+        if (match !== current) return;
         if (get().game !== s) break; // Left the match meanwhile.
         await step(action);
         continue;
@@ -266,11 +277,13 @@ export const useDuel = create<DuelStore>((set, get) => {
       if (s.stack.length > 0 && auto && legalActions(s).every((a) => a.type === 'pass')) {
         set({ busy: true });
         await sleep(300 * currentScale());
+        if (match !== current) return;
         await step({ type: 'pass', player: HUMAN });
         continue;
       }
       break;
     }
+    if (match !== current) return;
     set({ busy: false });
     autosave();
   }
@@ -327,6 +340,7 @@ export const useDuel = create<DuelStore>((set, get) => {
       const opponent = (pool.length > 0 ? pool : PREBUILT_DECKS)[seed % Math.max(1, pool.length)]!;
       const game = initMatch({ decks: [deck.cards, opponent.cards] }, seed);
       useApp.getState().go('duel');
+      current += 1;
       set({
         mode: 'quick',
         hooks: {},
@@ -356,6 +370,7 @@ export const useDuel = create<DuelStore>((set, get) => {
     async startRun(m, saved) {
       const game = saved?.game ?? initMatch(m.config, m.seed);
       useApp.getState().go('duel');
+      current += 1;
       set({
         mode: 'run',
         hooks: m.hooks,
@@ -425,6 +440,10 @@ export const useDuel = create<DuelStore>((set, get) => {
       set({ game: null, busy: false, pick: null });
       // A run match stays saved; the run screen offers to resume it.
       useApp.getState().go(mode === 'run' ? 'run' : 'quickplay');
+    },
+    stop() {
+      current += 1;
+      set({ game: null, busy: false, pick: null });
     },
   };
 });

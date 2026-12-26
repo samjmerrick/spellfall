@@ -1,6 +1,6 @@
 /// <reference path="../pb_data/types.d.ts" />
-// Cloud saves for Spellfall: one record per user and slot (1 or 2). bin/deploy (~/apps) copies this file to
-// pb_migrations/spellfall_1_spellfall_saves.js. Owner-only API rules; see src/save/cloud.ts for how the game uses it.
+// Cloud saves for Spellfall: one record per user and slot (1 or 2). Put this file in PocketBase's
+// migrations folder (see the README). Owner-only API rules; see src/save/cloud.ts for how the game uses it.
 migrate(
   (app) => {
     // Idempotent: the same collection may already exist if this app was deployed under another name first.

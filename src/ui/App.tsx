@@ -52,7 +52,7 @@ function CurrentScreen() {
 export function App() {
   const boot = useApp((s) => s.boot);
   useEffect(() => {
-    void boot().then(initCloud);
+    void boot().then(() => (__CLOUD_SAVES__ ? initCloud() : undefined));
   }, [boot]);
   // CSS animations follow the same switch as the motion components (see the `.reduce-motion` rules).
   const reduce = useReduceMotion();
